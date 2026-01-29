@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multi-Stop Route Planner (TSP)</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #020617;
+    color: white;
+}
+
+.container {
+    max-width: 520px;
+    margin: 60px auto;
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 16px;
+}
+
+h2 {
+    text-align: center;
+}
+
+/* INPUT */
+.search-input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: none;
+}
+
+/* DROPDOWN */
+.dropdown {
+    background: white;
+    color: black;
+    border-radius: 8px;
+    max-height: 160px;
+    overflow-y: auto;
+    display: none;
+}
+
+.dropdown-item {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.dropdown-item:hover {
+    background: #e3f2fd;
+}
+
+/* BUTTONS */
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.add-btn {
+    background: #38bdf8;
+}
+
+.submit-btn {
+    background: #facc15;
+    font-weight: bold;
+    color: black;
+}
+
+.note {
+    font-size: 13px;
+    opacity: 0.8;
+    margin-top: 10px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>🧭 Multi-Stop Route Planner</h2>
+
+<form id="tspForm">
+
+<div id="stopInputs">
+    <!-- STOP 1 -->
+    <div class="stop">
+        <input type="text" class="search-input"
+               placeholder="Stop 1"
+               autocomplete="off" required
+               onfocus="showDropdown(0)"
+               oninput="filterOptions(0)">
+        <div class="dropdown">
+            {% for s in stations %}
+            <div class="dropdown-item" onclick="selectStation(0, '{{ s }}')">
+                {{ s }}
+            </div>
+            {% endfor %}
+        </div>
+        <input type="hidden" name="stops[]" required>
+    </div>
+
+    <!-- STOP 2 -->
+    <div class="stop">
+        <input type="text" class="search-input"
+               placeholder="Stop 2"
+               autocomplete="off" required
+               onfocus="showDropdown(1)"
+               oninput="filterOptions(1)">
+        <div class="dropdown">
+            {% for s in stations %}
+            <div class="dropdown-item" onclick="selectStation(1, '{{ s }}')">
+                {{ s }}
+            </div>
+            {% endfor %}
+        </div>
+        <input type="hidden" name="stops[]" required>
+    </div>
+</div>
+
+<button type="button" class="add-btn" onclick="addStop()">
+➕ Add Stop
+</button>
+
+<button type="submit" class="submit-btn">
+🧠 Optimize Route (TSP)
+</button>
+
+<p class="note">
+Max 6 stops supported (exact TSP)
+</p>
+
+</form>
+</div>
+
+<script>
+let stopCount = 2;
+const MAX = 6;
+
+/* ---------- DROPDOWN ---------- */
+function showDropdown(i) {
+    document.querySelectorAll(".dropdown")[i].style.display = "block";
+}
+
+function filterOptions(i) {
+    const input = document.querySelectorAll(".search-input")[i];
+    const dropdown = document.querySelectorAll(".dropdown")[i];
+    const items = dropdown.querySelectorAll(".dropdown-item");
+    const val = input.value.toLowerCase();
+
+    items.forEach(item => {
+        item.style.display =
+            item.textContent.toLowerCase().includes(val)
+            ? "block" : "none";
+    });
+}
+
+function selectStation(i, station) {
+    const inputs = document.querySelectorAll(".search-input");
+    const hiddens = document.querySelectorAll("input[name='stops[]']");
+    const dropdowns = document.querySelectorAll(".dropdown");
+
+    inputs[i].value = station;
+    hiddens[i].value = station;
+    dropdowns[i].style.display = "none";
+}
+
+/* ---------- ADD STOP ---------- */
+function addStop() {
+    if (stopCount >= MAX) {
+        alert("Maximum 6 stops allowed for TSP");
+        return;
+    }
+
+    const idx = stopCount;
+    stopCount++;
+
+    const container = document.getElementById("stopInputs");
+
+    const div = document.createElement("div");
+    div.className = "stop";
+    div.innerHTML = `
+        <input type="text" class="search-input"
+               placeholder="Stop ${stopCount}"
+               autocomplete="off" required
+               onfocus="showDropdown(${idx})"
+               oninput="filterOptions(${idx})">
+
+        <div class="dropdown">
+            {% for s in stations %}
+            <div class="dropdown-item" onclick="selectStation(${idx}, '{{ s }}')">
+                {{ s }}
+            </div>
+            {% endfor %}
+        </div>
+
+        <input type="hidden" name="stops[]" required>
+    `;
+
+    container.appendChild(div);
+}
+
+/* ---------- CLOSE ON OUTSIDE CLICK ---------- */
+document.addEventListener("click", (e) => {
+    document.querySelectorAll(".stop").forEach(s => {
+        if (!s.contains(e.target)) {
+            s.querySelector(".dropdown").style.display = "none";
+        }
+    });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("tspForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target);
+    const response = await fetch("/tsp", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    let result = document.getElementById("tspResult");
+    if (!result) {
+      result = document.createElement("div");
+      result.id = "tspResult";
+      result.className = "result";
+      e.target.appendChild(result);
+    }
+
+    if (data.error) {
+      result.innerHTML = `<p style="color:#f87171">${data.error}</p>`;
+      return;
+    }
+
+    result.innerHTML = `
+      <h3>🧭 Optimized Route</h3>
+      <ul>
+        ${data.path.map(s => `<li>${s}</li>`).join("")}
+      </ul>
+      <p><strong>Total Distance:</strong> ${data.total_distance}</p>
+    `;
+  });
+});
+</script>
+
+</body>
+</html>

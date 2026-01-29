@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Delhi Metro Map</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #020617;
+    color: white;
+}
+
+.header {
+    padding: 14px;
+    text-align: center;
+    background: #1e293b;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.map-wrapper {
+    height: calc(100vh - 70px);
+    overflow: auto;
+    background: #020617;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.map-wrapper img {
+    max-width: none;     /* IMPORTANT for zoom */
+    width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <!-- <h2>🗺️ Delhi Metro</h2> -->
+    <!-- <p>Official network overview</p> -->
+</div>
+
+<div class="map-wrapper">
+    <img
+        src="{{ url_for('static', filename='images/Delhi_metro_copy.png') }}"
+        alt="Delhi Metro Map">
+</div>
+
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Group Journey Optimisation</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #020617;
+    color: white;
+}
+
+.container {
+    max-width: 520px;
+    margin: 60px auto;
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 16px;
+}
+
+h2 {
+    text-align: center;
+}
+
+/* INPUT */
+.search-input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: none;
+}
+
+/* DROPDOWN */
+.dropdown {
+    background: white;
+    color: black;
+    border-radius: 8px;
+    max-height: 160px;
+    overflow-y: auto;
+    display: none;
+}
+
+.dropdown-item {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.dropdown-item:hover {
+    background: #e3f2fd;
+}
+
+/* BUTTONS */
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.add-btn {
+    background: #38bdf8;
+}
+
+.submit-btn {
+    background: #22c55e;
+    font-weight: bold;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 15px;
+    background: #0f172a;
+    border-radius: 10px;
+}
+
+.error {
+    color: #f87171;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>👥 Group Journey Optimisation</h2>
+
+<p id="errorBox" class="error" style="display:none;"></p>
+
+<form id="groupForm">
+
+<div id="groupInputs">
+    <!-- PERSON 1 -->
+    <div class="member">
+        <input type="text" class="search-input"
+               placeholder="Person 1 source"
+               autocomplete="off" required
+               onfocus="showDropdown(0)"
+               oninput="filterOptions(0)">
+        <div class="dropdown">
+            {% for s in stations %}
+            <div class="dropdown-item" onclick="selectStation(0, '{{ s }}')">
+                {{ s }}
+            </div>
+            {% endfor %}
+        </div>
+        <input type="hidden" name="sources[]" required>
+    </div>
+
+    <!-- PERSON 2 -->
+    <div class="member">
+        <input type="text" class="search-input"
+               placeholder="Person 2 source"
+               autocomplete="off" required
+               onfocus="showDropdown(1)"
+               oninput="filterOptions(1)">
+        <div class="dropdown">
+            {% for s in stations %}
+            <div class="dropdown-item" onclick="selectStation(1, '{{ s }}')">
+                {{ s }}
+            </div>
+            {% endfor %}
+        </div>
+        <input type="hidden" name="sources[]" required>
+    </div>
+</div>
+
+<button type="button" class="add-btn" onclick="addMember()">
+➕ Add Member
+</button>
+
+<button type="submit" class="submit-btn">
+📍 Find Optimal Meeting Point
+</button>
+</form>
+
+<!-- RESULT (AJAX ONLY) -->
+<div id="resultBox" class="result" style="display:none;"></div>
+
+</div>
+
+<script>
+let memberCount = 2;
+const MAX = 5;
+
+/* ---------- DROPDOWN LOGIC ---------- */
+function showDropdown(i) {
+    document.querySelectorAll(".dropdown")[i].style.display = "block";
+}
+
+function filterOptions(i) {
+    const input = document.querySelectorAll(".search-input")[i];
+    const dropdown = document.querySelectorAll(".dropdown")[i];
+    const items = dropdown.querySelectorAll(".dropdown-item");
+    const val = input.value.toLowerCase();
+
+    items.forEach(item => {
+        item.style.display =
+            item.textContent.toLowerCase().includes(val)
+            ? "block" : "none";
+    });
+}
+
+function selectStation(i, station) {
+    const inputs = document.querySelectorAll(".search-input");
+    const hiddens = document.querySelectorAll("input[name='sources[]']");
+    const dropdowns = document.querySelectorAll(".dropdown");
+
+    inputs[i].value = station;
+    hiddens[i].value = station;
+    dropdowns[i].style.display = "none";
+}
+
+/* ---------- ADD MEMBER ---------- */
+function addMember() {
+    if (memberCount >= MAX) {
+        alert("Maximum 5 members allowed");
+        return;
+    }
+
+    const idx = memberCount;
+    memberCount++;
+
+    const container = document.getElementById("groupInputs");
+
+    const div = document.createElement("div");
+    div.className = "member";
+    div.innerHTML = `
+        <input type="text" class="search-input"
+               placeholder="Person ${memberCount} source"
+               autocomplete="off" required
+               onfocus="showDropdown(${idx})"
+               oninput="filterOptions(${idx})">
+
+        <div class="dropdown">
+            {% for s in stations %}
+            <div class="dropdown-item" onclick="selectStation(${idx}, '{{ s }}')">
+                {{ s }}
+            </div>
+            {% endfor %}
+        </div>
+
+        <input type="hidden" name="sources[]" required>
+    `;
+
+    container.appendChild(div);
+}
+
+/* ---------- CLOSE DROPDOWN ON OUTSIDE CLICK ---------- */
+document.addEventListener("click", (e) => {
+    document.querySelectorAll(".member").forEach(m => {
+        if (!m.contains(e.target)) {
+            m.querySelector(".dropdown").style.display = "none";
+        }
+    });
+});
+
+/* ---------- AJAX SUBMIT ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("groupForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(e.target);
+        const resultBox = document.getElementById("resultBox");
+        const errorBox = document.getElementById("errorBox");
+
+        errorBox.style.display = "none";
+        resultBox.style.display = "none";
+
+        const response = await fetch("/group", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+            errorBox.style.display = "block";
+            errorBox.innerText = data.error;
+            return;
+        }
+
+        resultBox.style.display = "block";
+        resultBox.innerHTML = `
+            <h3>🏁 Optimal Meeting Point</h3>
+            <p><strong>${data.meeting_point}</strong></p>
+            <p>Total Distance: ${data.total_distance}</p>
+        `;
+    });
+});
+</script>
+
+</body>
+</html>

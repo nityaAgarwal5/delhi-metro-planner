@@ -1,0 +1,173 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delhi Metro Planner</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            width: 360px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        p {
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            font-size: 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            background: #38bdf8;
+            color: black;
+            font-weight: bold;
+        }
+
+        .btn.secondary {
+            background: #22c55e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>🚇 Plan Your Travel</h1>
+    <p>Choose how you want to plan your metro journey</p>
+
+    <button class="btn" onclick="location.href='/shortest'">
+        Shortest Route
+    </button>
+
+    <button class="btn secondary" onclick="location.href='/group'">
+        Group Meeting Point
+    </button>
+</div>
+
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Delhi Metro Planner</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #0f172a, #020617);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.card {
+    background: #1e293b;
+    padding: 40px;
+    border-radius: 18px;
+    text-align: center;
+    width: 380px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    opacity: 0.8;
+    margin-bottom: 30px;
+}
+
+.btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 14px 0;
+    font-size: 16px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn.shortest {
+    background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+    color: black;
+}
+
+.btn.group {
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    color: black;
+}
+
+.btn.tsp {
+    background: linear-gradient(90deg, #facc15, #eab308);
+    color: black;
+}
+
+.btn:hover {
+    transform: scale(1.02);
+}
+.btn.map {
+    background: linear-gradient(90deg, #a855f7, #7c3aed);
+    color: white;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🚇 Plan Your Travel</h1>
+    <p class="subtitle">
+        Choose how you want to plan your Delhi Metro journey
+    </p>
+    <button class="btn map"
+        onclick="location.href='/map'">
+    🗺️ View Metro Map
+</button>
+
+    <button class="btn shortest"
+            onclick="location.href='/shortest'">
+        🔍 Shortest Route
+    </button>
+
+    <button class="btn group"
+            onclick="location.href='/group'">
+        👥 Group Meeting Point
+    </button>
+
+    <button class="btn tsp"
+            onclick="location.href='/tsp'">
+        🧭 Multi-Stop Route
+    </button>
+</div>
+
+</body>
+</html>

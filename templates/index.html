@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Delhi Metro Path Finder</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+/* ---------- DROPDOWN ---------- */
+.dropdown {
+  background: #ba0d0d;
+  border-radius: 10px;
+  max-height: 180px;
+  overflow-y: auto;
+  margin-top: 4px;
+  display: none;
+  border: 1px solid #ccc;
+}
+
+.dropdown-item {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.dropdown-item:hover,
+.dropdown-item.active {
+  background: #e3f2fd;
+}
+
+/* ---------- ROUTE DISPLAY ---------- */
+.route-box {
+  margin-top: 20px;
+  background: #ffffff20;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.route-station {
+  padding: 6px;
+  margin: 4px 0;
+  background: #e1f5fe;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* ---------- SWAP BUTTON ---------- */
+.swap-btn {
+  margin: 10px 0;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>🚇 Delhi Metro Path Finder</h1>
+  <p class="subtitle">Find the shortest route using Dijkstra’s Algorithm</p>
+
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+
+  <form method="POST">
+
+    <!-- SOURCE -->
+    <label>🚉 Source Station</label>
+    <input type="text" id="sourceSearch" placeholder="Select source station" autocomplete="off" required>
+    <div id="sourceDropdown" class="dropdown">
+      {% for s in stations %}
+        <div class="dropdown-item" onclick="selectSource('{{ s }}')">{{ s }}</div>
+      {% endfor %}
+    </div>
+    <input type="hidden" name="source" id="sourceValue" required>
+
+    <!-- SWAP -->
+    <button type="button" class="swap-btn" onclick="swapStations()">🔁 Swap</button>
+
+    <!-- DESTINATION -->
+    <label>🏁 Destination Station</label>
+    <input type="text" id="destSearch" placeholder="Select destination station" autocomplete="off" required>
+    <div id="destDropdown" class="dropdown">
+      {% for s in stations %}
+        <div class="dropdown-item" onclick="selectDestination('{{ s }}')">{{ s }}</div>
+      {% endfor %}
+    </div>
+    <input type="hidden" name="destination" id="destValue" required>
+
+    <button type="submit">🔍 Find Shortest Path</button>
+  </form>
+
+  <!-- ROUTE DISPLAY -->
+  {% if path %}
+  <div class="route-box">
+    <h3>📍 Route</h3>
+    {% for station in path %}
+      <div class="route-station">{{ station }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <footer>
+    <p>Powered by Graph Theory & Flask 🚀</p>
+  </footer>
+</div>
+
+<script>
+/* ---------- GENERIC DROPDOWN LOGIC ---------- */
+function setupDropdown(input, dropdown, hidden) {
+  const items = dropdown.getElementsByClassName("dropdown-item");
+  let index = -1;
+
+  input.addEventListener("focus", () => dropdown.style.display = "block");
+
+  input.addEventListener("input", () => {
+    index = -1;
+    const val = input.value.toLowerCase();
+    for (let item of items) {
+      item.style.display = item.textContent.toLowerCase().includes(val)
+        ? "block" : "none";
+      item.classList.remove("active");
+    }
+  });
+
+  input.addEventListener("keydown", (e) => {
+    const visible = [...items].filter(i => i.style.display !== "none");
+    if (!visible.length) return;
+
+    if (e.key === "ArrowDown") {
+      index = (index + 1) % visible.length;
+    } else if (e.key === "ArrowUp") {
+      index = (index - 1 + visible.length) % visible.length;
+    } else if (e.key === "Enter") {
+      visible[index].click();
+      return;
+    }
+
+    visible.forEach(i => i.classList.remove("active"));
+    if (visible[index]) visible[index].classList.add("active");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+      dropdown.style.display = "none";
+    }
+  });
+
+  return function select(value) {
+    input.value = value;
+    hidden.value = value;
+    dropdown.style.display = "none";
+  }
+}
+
+/* ---------- SOURCE ---------- */
+const selectSource = setupDropdown(
+  sourceSearch, sourceDropdown, sourceValue
+);
+
+/* ---------- DESTINATION ---------- */
+const selectDestination = setupDropdown(
+  destSearch, destDropdown, destValue
+);
+
+/* ---------- SWAP ---------- */
+function swapStations() {
+  [sourceSearch.value, destSearch.value] =
+  [destSearch.value, sourceSearch.value];
+
+  [sourceValue.value, destValue.value] =
+  [destValue.value, sourceValue.value];
+}
+</script>
+
+</body>
+</html>
